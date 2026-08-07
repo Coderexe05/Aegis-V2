@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AEGIS-v2 Enterprise Fraud Console (Soft UI)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { background-color: #f8fafc; color: #334155; font-family: system-ui, -apple-system, sans-serif; }
+        .soft-card { background: #ffffff; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03); }
+        .phone-shell { border: 12px solid #cbd5e1; border-radius: 40px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); background: #f1f5f9; }
+        .glass-overlay { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(8px); }
+        .tui-overlay { background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(10px); }
+    </style>
+</head>
+<body class="p-4 md:p-8 min-h-screen">
+
+    <!-- Header -->
+    <header class="max-w-7xl mx-auto mb-8 flex flex-col md:flex-row justify-between items-center gap-4 border-b border-slate-200 pb-5">
+        <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-500 text-2xl shadow-sm">🛡️</div>
+            <div>
+                <h1 class="text-2xl font-extrabold text-slate-800 tracking-tight">AEGIS-v2 Security Console</h1>
+                <p class="text-sm text-slate-500 font-medium">Dual-Ended Payment Guardian & Network Forensics</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-3">
+            <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-600 border border-emerald-200 shadow-sm">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> SLA: 0.74ms
+            </span>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+        <!-- LEFT COLUMN: Android Simulator -->
+        <div class="lg:col-span-4 flex flex-col items-center">
+            <div class="w-full max-w-sm phone-shell overflow-hidden relative min-h-[700px] flex flex-col">
+                
+                <!-- Phone Status Bar -->
+                <div class="bg-white px-5 py-3 flex justify-between items-center border-b border-slate-200 shadow-sm z-10">
+                    <span class="text-[11px] font-bold tracking-wider text-slate-400 uppercase">Secure Pay</span>
+                    <span class="text-[11px] text-slate-500 font-semibold" id="clock">12:00</span>
+                </div>
+
+                <!-- App Body -->
+                <div class="p-5 flex-1 flex flex-col justify-between bg-slate-50">
+                    <div class="space-y-4">
+                        
+                        <!-- Inputs -->
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                            <label class="text-[11px] text-slate-400 uppercase font-bold block mb-1.5">Paying VPA</label>
+                            <input type="text" id="payee-vpa" value="mule_node_alpha@ybl" oninput="updateDashboard()" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-sm text-slate-700 font-mono focus:outline-none focus:ring-2 focus:ring-blue-400 transition">
+                        </div>
+
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                            <label class="text-[11px] text-slate-400 uppercase font-bold block mb-1.5">Amount (₹)</label>
+                            <input type="number" id="txn-amount" value="85000" oninput="updateDashboard()" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xl font-black text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-400 transition">
+                        </div>
+
+                        <!-- Telemetry Controls (Triggers dashboard update, NOT transaction) -->
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                            <span class="text-xs font-bold text-slate-800 block border-b border-slate-100 pb-2">Client Telemetry Feed</span>
+                            
+                            <div class="flex justify-between items-center text-xs font-medium text-slate-600">
+                                <span>Screen Sharing / RAT</span>
+                                <input type="checkbox" id="check-screenshare" onchange="updateDashboard()" class="w-4 h-4 accent-blue-500">
+                            </div>
+
+                            <div class="flex justify-between items-center text-xs font-medium text-slate-600">
+                                <span>Active Coercion Call</span>
+                                <input type="checkbox" id="check-call" onchange="updateDashboard()" class="w-4 h-4 accent-blue-500">
+                            </div>
+
+                            <div class="space-y-1.5 pt-1">
+                                <div class="flex justify-between text-[11px] font-bold text-slate-500">
+                                    <span>Tremor Jitter ($D$)</span>
+                                    <span id="val-jitter" class="text-blue-500">0.25</span>
+                                </div>
+                                <input type="range" id="slider-jitter" min="0" max="1" step="0.05" value="0.25" oninput="updateDashboard()" class="w-full accent-blue-400 h-1.5 bg-slate-200 rounded-full appearance-none">
+                            </div>
+
+                            <div class="space-y-1.5 pt-1">
+                                <div class="flex justify-between text-[11px] font-bold text-slate-500">
+                                    <span>Edge AI Intent</span>
+                                    <span id="val-intent" class="text-purple-500">0.10</span>
+                                </div>
+                                <input type="range" id="slider-intent" min="0" max="1" step="0.05" value="0.10" oninput="updateDashboard()" class="w-full accent-purple-400 h-1.5 bg-slate-200 rounded-full appearance-none">
+                            </div>
+                        </div>
+
+                        <!-- Audio Radar -->
+                        <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm">
+                            <span class="text-[10px] text-slate-400 uppercase font-bold block mb-2">Deepfake Audio Radar</span>
+                            <canvas id="audioCanvas" class="w-full h-10 bg-slate-50 rounded-xl border border-slate-100"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button (THIS triggers the actual action) -->
+                    <button onclick="authorizePayment()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded-2xl shadow-md hover:shadow-lg transition-all text-sm tracking-wide mt-4">
+                        PROCEED TO PAY
+                    </button>
+                </div>
+
+                <!-- OVERLAYS (Hidden by default) -->
+                
+                <!-- Silent Quarantine (Soft Green) -->
+                <div id="quarantine-mask" class="hidden absolute inset-0 glass-overlay p-6 flex flex-col justify-center items-center text-center z-20">
+                    <div class="w-20 h-20 bg-emerald-100 text-emerald-500 rounded-full flex items-center justify-center text-4xl mb-4 shadow-sm border border-emerald-200">✓</div>
+                    <h3 class="text-2xl font-extrabold text-slate-800 mb-1">Success!</h3>
+                    <p class="text-xs text-slate-500 mb-6 font-medium">Ref: UPI_994821</p>
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm text-sm w-full mb-6">
+                        Sent <span class="font-bold text-slate-800">₹<span id="q-amount"></span></span> to <br>
+                        <span class="font-mono text-emerald-600 text-xs mt-1 block break-all" id="q-vpa"></span>
+                    </div>
+                    <p class="text-[10px] text-slate-400 italic bg-slate-100 p-2 rounded-lg">SOC NOTE: User sees success to prevent physical harm. Funds are silently quarantined.</p>
+                    <button onclick="dismissOverlays()" class="mt-6 text-xs font-bold text-slate-400 hover:text-slate-600 uppercase tracking-wider">Close Screen</button>
+                </div>
+
+                <!-- Hard Block (Soft Red) -->
+                <div id="block-mask" class="hidden absolute inset-0 glass-overlay p-6 flex flex-col justify-center items-center text-center z-20">
+                    <div class="w-20 h-20 bg-rose-100 text-rose-500 rounded-full flex items-center justify-center text-4xl mb-4 shadow-sm border border-rose-200">✕</div>
+                    <h3 class="text-2xl font-extrabold text-slate-800 mb-2">Payment Blocked</h3>
+                    <p class="text-sm text-slate-600 mb-6 font-medium">This transaction was aborted by your bank's security systems.</p>
+                    <p class="text-[10px] text-slate-400 italic bg-slate-100 p-2 rounded-lg">SOC NOTE: High GNN Risk. Transaction killed pre-flight.</p>
+                    <button onclick="dismissOverlays()" class="mt-6 text-xs font-bold text-slate-400 hover:text-slate-600 uppercase tracking-wider">Dismiss</button>
+                </div>
+
+                <!-- TUI Biometric Challenge (Dark mode specifically for hardware overlay) -->
+                <div id="tui-mask" class="hidden absolute inset-0 tui-overlay p-6 flex flex-col justify-center items-center text-center z-30">
+                    <div class="w-16 h-16 border-2 border-blue-400 border-t-transparent rounded-full flex items-center justify-center mb-4 animate-spin text-2xl shadow-[0_0_15px_rgba(96,165,250,0.5)]"></div>
+                    <h4 class="text-lg font-bold text-blue-400 tracking-wide">SECURE ENCLAVE</h4>
+                    <p class="text-xs text-slate-300 mt-3 font-medium">Verify Identity to Proceed</p>
+                    <button onclick="dismissOverlays()" class="mt-8 text-xs font-bold text-slate-500 hover:text-slate-300">CANCEL</button>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN: Dashboard -->
+        <div class="lg:col-span-8 space-y-6">
+
+            <!-- Decision Header -->
+            <div class="soft-card p-6 rounded-3xl flex flex-col md:flex-row justify-between items-center gap-6">
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-widest text-slate-400">SOC Directive Status</span>
+                    <h2 class="text-3xl font-black text-slate-800 mt-1" id="directive-title">PENDING ACTION</h2>
+                    <p class="text-sm text-slate-500 mt-1 font-medium" id="directive-desc">Adjust telemetry parameters, then click 'Proceed to Pay' to execute.</p>
+                </div>
+                <div class="text-center md:text-right bg-slate-50 p-4 rounded-2xl border border-slate-100 min-w-[160px]">
+                    <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Live Risk (URS)</span>
+                    <div class="text-4xl font-black text-blue-600 font-mono mt-1" id="urs-value">0.000</div>
+                </div>
+            </div>
+
+            <!-- Risk Metrics Grid -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="soft-card p-4 rounded-2xl text-center">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Client Duress</span>
+                    <div class="text-2xl font-black text-slate-700 mt-1 font-mono" id="score-duress">0.00</div>
+                </div>
+                <div class="soft-card p-4 rounded-2xl text-center">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Velocity</span>
+                    <div class="text-2xl font-black text-slate-700 mt-1 font-mono" id="score-speed">0.00</div>
+                </div>
+                <div class="soft-card p-4 rounded-2xl text-center">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wide">GNN Topology</span>
+                    <div class="text-2xl font-black text-slate-700 mt-1 font-mono" id="score-gnn">0.00</div>
+                </div>
+                <div class="soft-card p-4 rounded-2xl text-center">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wide">DPIP Hash</span>
+                    <div class="text-2xl font-black text-slate-700 mt-1 font-mono" id="score-dpip">0.00</div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+                <!-- Vector Chart -->
+                <div class="md:col-span-5 soft-card p-5 rounded-3xl">
+                    <h3 class="text-sm font-bold text-slate-700 mb-4">Risk Contribution</h3>
+                    <div class="h-48">
+                        <canvas id="vectorChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Live GNN Graph -->
+                <div class="md:col-span-7 soft-card p-5 rounded-3xl flex flex-col">
+                    <div class="flex justify-between items-center mb-4">
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-700">MuleHunter Topology</h3>
+                            <p class="text-[11px] text-slate-500 font-medium">Real-Time Account Graph Rendering</p>
+                        </div>
+                    </div>
+                    <canvas id="graphCanvas" class="w-full flex-1 bg-slate-50 rounded-2xl border border-slate-100"></canvas>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Logic Engine -->
+    <script>
+        // 1. Clock Update
+        setInterval(() => {
+            const d = new Date();
+            document.getElementById('clock').innerText = d.getHours().toString().padStart(2,'0') + ':' + d.getMinutes().toString().padStart(2,'0');
+        }, 1000);
+
+        // 2. Chart.js Initialization (Soft Colors)
+        const vCtx = document.getElementById('vectorChart').getContext('2d');
+        const vectorChart = new Chart(vCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Duress', 'Speed', 'Graph', 'DPIP'],
+                datasets: [{
+                    data: [0, 0, 0, 0],
+                    backgroundColor: [
+                        'rgba(96, 165, 250, 0.7)', // Soft Blue
+                        'rgba(250, 204, 21, 0.7)', // Soft Yellow
+                        'rgba(244, 63, 94, 0.7)',  // Soft Rose
+                        'rgba(167, 139, 250, 0.7)' // Soft Purple
+                    ],
+                    borderRadius: 6,
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { 
+                    y: { beginAtZero: true, max: 1.0, grid: { color: '#f1f5f9' }, border: { display: false } },
+                    x: { grid: { display: false }, border: { display: false } }
+                }
+            }
+        });
+
+        // 3. Mathematical Engine (Calculates without taking action)
+        const knownMules = ["mule_node_alpha@ybl", "scammer_hub@icici", "fake_merchant@paytm"];
+
+        function calculateMetrics() {
+            const payee = document.getElementById('payee-vpa').value;
+            const amount = parseFloat(document.getElementById('txn-amount').value) || 0;
+            const screenShare = document.getElementById('check-screenshare').checked;
+            const activeCall = document.getElementById('check-call').checked;
+            const jitter = parseFloat(document.getElementById('slider-jitter').value);
+            const intent = parseFloat(document.getElementById('slider-intent').value);
+
+            // Calculate Duress
+            let duress = (0.35 * jitter) + (0.45 * intent);
+            if (screenShare && activeCall) duress += 0.30;
+            duress = Math.min(duress, 1.0);
+
+            // Risk Layers
+            const speedRisk = amount > 50000 ? 0.85 : 0.15;
+            const gnnRisk = knownMules.includes(payee) ? 0.95 : 0.12;
+            const dpipRisk = (payee.includes("mule") || payee.includes("scam")) ? 0.90 : 0.05;
+
+            // Unified Score
+            const urs = (0.35 * duress) + (0.15 * speedRisk) + (0.35 * gnnRisk) + (0.15 * dpipRisk);
+
+            return { duress, speedRisk, gnnRisk, dpipRisk, urs, payee, amount };
+        }
+
+        // 4. Passive Dashboard Update (Fires on slider move / typing)
+        function updateDashboard() {
+            // Update slider text readouts
+            document.getElementById('val-jitter').innerText = document.getElementById('slider-jitter').value;
+            document.getElementById('val-intent').innerText = document.getElementById('slider-intent').value;
+
+            // Get live numbers
+            const metrics = calculateMetrics();
+
+            // Update UI Score Cards
+            document.getElementById('score-duress').innerText = metrics.duress.toFixed(2);
+            document.getElementById('score-speed').innerText = metrics.speedRisk.toFixed(2);
+            document.getElementById('score-gnn').innerText = metrics.gnnRisk.toFixed(2);
+            document.getElementById('score-dpip').innerText = metrics.dpipRisk.toFixed(2);
+            document.getElementById('urs-value').innerText = metrics.urs.toFixed(3);
+
+            // Update Chart
+            vectorChart.data.datasets[0].data = [metrics.duress, metrics.speedRisk, metrics.gnnRisk, metrics.dpipRisk];
+            vectorChart.update();
+
+            // Reset Directive Text because transaction hasn't been submitted yet
+            document.getElementById('directive-title').innerText = "PENDING ACTION";
+            document.getElementById('directive-title').className = "text-3xl font-black text-slate-800 mt-1";
+            document.getElementById('directive-desc').innerText = "Adjust telemetry parameters, then click 'Proceed to Pay' to execute.";
+
+            // Redraw Graph
+            drawGNNGraph(metrics.gnnRisk > 0.5);
+        }
+
+        // 5. Active Execution (Fires ONLY when "Proceed to Pay" is clicked)
+        function authorizePayment() {
+            // Recalculate exact state at moment of click
+            const metrics = calculateMetrics();
+            
+            const dTitle = document.getElementById('directive-title');
+            const dDesc = document.getElementById('directive-desc');
+            
+            // Hide all overlays first
+            dismissOverlays();
+
+            // Execute Decision Tree
+            if (metrics.urs >= 0.75) {
+                if (metrics.duress > 0.65) {
+                    // Scenario: User is being coerced
+                    dTitle.innerText = "SILENT QUARANTINE";
+                    dTitle.className = "text-3xl font-black mt-1 text-emerald-500";
+                    dDesc.innerText = "High Duress detected. Faking success on client device while silently locking funds at the server level.";
+                    
+                    document.getElementById('q-amount').innerText = metrics.amount.toLocaleString();
+                    document.getElementById('q-vpa').innerText = metrics.payee;
+                    document.getElementById('quarantine-mask').classList.remove('hidden');
+                } else {
+                    // Scenario: High risk, no duress
+                    dTitle.innerText = "HARD BLOCK";
+                    dTitle.className = "text-3xl font-black mt-1 text-rose-500";
+                    dDesc.innerText = "Transaction aborted. Payee matches high-risk MuleHunter topology and DPIP records.";
+                    
+                    document.getElementById('block-mask').classList.remove('hidden');
+                }
+            } else if (metrics.urs >= 0.45) {
+                // Scenario: Medium risk
+                dTitle.innerText = "TUI BIOMETRIC STEP-UP";
+                dTitle.className = "text-3xl font-black mt-1 text-blue-500";
+                dDesc.innerText = "Elevated risk profile. Launching hardware-level Trusted User Interface for biometric challenge.";
+                
+                document.getElementById('tui-mask').classList.remove('hidden');
+            } else {
+                // Scenario: Safe
+                dTitle.innerText = "TRANSACTION ALLOWED";
+                dTitle.className = "text-3xl font-black mt-1 text-slate-800";
+                dDesc.innerText = "Clean telemetry and clean payee subgraph. Transaction approved and routed.";
+            }
+        }
+
+        // 6. Utility Functions
+        function dismissOverlays() {
+            document.getElementById('quarantine-mask').classList.add('hidden');
+            document.getElementById('block-mask').classList.add('hidden');
+            document.getElementById('tui-mask').classList.add('hidden');
+        }
+
+        // 7. Render GNN Subgraph Canvas (Soft colors)
+        function drawGNNGraph(isHighRisk) {
+            const canvas = document.getElementById('graphCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            // Adjust for DPI
+            canvas.width = canvas.offsetWidth * 2;
+            canvas.height = canvas.offsetHeight * 2;
+            ctx.scale(2,2);
+            const w = canvas.offsetWidth;
+            const h = canvas.offsetHeight;
+
+            ctx.clearRect(0, 0, w, h);
+
+            const nodes = [
+                { id: "You", x: w*0.15, y: h/2, color: "#93c5fd", r: 12 }, // Soft Blue
+                { id: "Payee", x: w*0.45, y: h/2, color: isHighRisk ? "#fda4af" : "#86efac", r: 14 }, // Rose / Green
+                { id: "Hop 1", x: w*0.7, y: h*0.25, color: isHighRisk ? "#fde047" : "#cbd5e1", r: 10 }, // Yellow / Slate
+                { id: "Hop 2", x: w*0.7, y: h*0.75, color: isHighRisk ? "#fda4af" : "#cbd5e1", r: 10 },
+                { id: "Hub", x: w*0.9, y: h/2, color: isHighRisk ? "#f43f5e" : "#94a3b8", r: 16 } // Dark Rose / Slate
+            ];
+
+            const edges = [ [0, 1], [1, 2], [1, 3], [2, 4], [3, 4] ];
+
+            // Draw Edges
+            edges.forEach(e => {
+                const n1 = nodes[e[0]], n2 = nodes[e[1]];
+                ctx.beginPath();
+                ctx.moveTo(n1.x, n1.y);
+                ctx.lineTo(n2.x, n2.y);
+                ctx.strokeStyle = isHighRisk ? "rgba(244, 63, 94, 0.3)" : "rgba(148, 163, 184, 0.3)";
+                ctx.lineWidth = isHighRisk ? 3 : 2;
+                ctx.stroke();
+            });
+
+            // Draw Nodes
+            nodes.forEach(n => {
+                ctx.beginPath();
+                ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+                ctx.fillStyle = n.color;
+                ctx.fill();
+                ctx.strokeStyle = "#ffffff";
+                ctx.lineWidth = 3;
+                ctx.stroke();
+                ctx.shadowColor = 'rgba(0,0,0,0.1)';
+                ctx.shadowBlur = 5;
+
+                // Labels
+                ctx.fillStyle = "#64748b";
+                ctx.font = "bold 10px system-ui";
+                ctx.shadowBlur = 0;
+                ctx.fillText(n.id, n.x - 15, n.y + 25);
+            });
+        }
+
+        // 8. Animated Audio Radar
+        const audioCanvas = document.getElementById('audioCanvas');
+        const actx = audioCanvas.getContext('2d');
+        let phase = 0;
+
+        function animateAudioRadar() {
+            audioCanvas.width = audioCanvas.offsetWidth * 2;
+            audioCanvas.height = audioCanvas.offsetHeight * 2;
+            actx.scale(2,2);
+            
+            const w = audioCanvas.offsetWidth;
+            const h = audioCanvas.offsetHeight;
+            
+            actx.clearRect(0, 0, w, h);
+
+            const intent = parseFloat(document.getElementById('slider-intent').value);
+            
+            actx.beginPath();
+            actx.moveTo(0, h/2);
+
+            for (let x = 0; x < w; x++) {
+                const freq = 0.05 + (intent * 0.1);
+                const amp = (h / 3) * (0.2 + intent * 0.8);
+                const y = h/2 + Math.sin(x * freq + phase) * Math.cos(x * 0.03) * amp;
+                actx.lineTo(x, y);
+            }
+
+            actx.strokeStyle = intent > 0.7 ? "#c084fc" : "#93c5fd"; // Purple or Blue
+            actx.lineWidth = 2;
+            actx.stroke();
+
+            phase += 0.05;
+            requestAnimationFrame(animateAudioRadar);
+        }
+
+        // Initialize
+        updateDashboard();
+        animateAudioRadar();
+    </script>
+</body>
+</html>
